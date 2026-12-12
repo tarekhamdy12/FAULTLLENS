@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaultLens Pro v2 - Factory Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1214;--card:#1a1f23;--ink:#f2f3f1;--mute:#9aa5ad;--line:#2c353d;--btn:#f2b705;--acc:#f2b705;--accbg:#2e2708;--bad:#ff7a66;--ok:#4cc38a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.7;padding-bottom:90px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:3px solid var(--btn);background:#14181c;position:sticky;top:0;z-index:10}
+h1{font-size:20px;margin:0}h1 small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+h2{font-size:17px;margin:18px 0 8px}main{max-width:720px;margin:0 auto;padding:12px 16px}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#14181c;border-top:1px solid var(--line)}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:600 13px Cairo,sans-serif;padding:14px 2px;cursor:pointer}
+nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--btn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{min-height:64px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:600 14px Cairo,sans-serif;padding:8px;cursor:pointer;text-align:center}
+.big.on{border-color:var(--acc);background:var(--accbg);color:#fff}
+.btn{min-height:50px;border:0;border-radius:10px;background:var(--btn);color:#14181c;font:800 16px Cairo,sans-serif;padding:0 16px;cursor:pointer;width:100%}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{width:auto;min-height:40px;font-size:14px}
+input,select{width:100%;min-height:50px;font:16px Cairo,sans-serif;background:#222a30;color:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.bar{height:8px;border-radius:4px;background:#333;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--acc)}
+.warn{background:var(--accbg);border-inline-start:4px solid var(--acc);padding:10px 12px;border-radius:6px;font-size:14px}
+.mute{color:var(--mute);font-size:14px}.res{font-size:28px;font-weight:800;color:var(--acc)}
+canvas{width:100%;height:180px;background:#000;border-radius:10px;display:block}
+.stat{display:flex;gap:8px;margin-top:10px}.stat div{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px}.stat b{display:block;font-size:20px}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+.log{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.x{border:0;background:none;color:var(--bad);font-size:20px;cursor:pointer}
+.factory{background:#14181c;color:#fff;border-radius:14px;padding:14px;margin:10px 0;border:1px solid var(--btn)}
+.badge{display:inline-block;background:var(--btn);color:#14181c;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:800}
+.brand{font-size:11px;background:#333;color:#f2b705;padding:2px 6px;border-radius:10px}
+</style>
+</head>
+<body>
+<header><h1>FaultLens PRO <small>Factory Edition v2 - 10 معدات + فاكيوم</small></h1><button class="btn small alt" id="langBtn">EN</button></header>
+<main>
+<section class="tab on" id="t0">
+<div class="factory"><span class="badge">FACTORY LICENSE - 299$</span>
+<label style="color:#aaa">اسم المصنع</label><input id="fName" placeholder="مصنع النور - Damanhour">
+<label style="color:#aaa">لوجو المصنع</label><input type="file" id="fLogo" accept="image/*">
+<div class="row"><button class="btn" id="saveFactory">حفظ بيانات المصنع</button></div></div>
+<h2>١. اختار المعدة ⚙️</h2><div class="grid" id="eq"></div>
+<h2>٢. إيه العرض؟</h2><div class="grid" id="sy"></div>
+<div id="out"></div>
+<div class="warn">⚠️ قبل أي قياس: افصل الكهرباء، اقفل القاطع، وعلق لافتة.</div>
+</section>
+<section class="tab" id="t1">
+<h2>أكواد الأخطاء - VFD / PLC / Vacuum</h2>
+<label>فلتر حسب الماركة</label><select id="brandFilter"><option value="">كل الماركات</option><option>SIEMENS</option><option>ABB</option><option>Schneider</option><option>Danfoss</option><option>Busch Vacuum</option><option>Edwards Vacuum</option><option>Pfeiffer Vacuum</option><option>Leybold Vacuum</option></select>
+<input id="q" placeholder="اكتب الكود: OC, E-01, F0001, ...">
+<div id="codes"></div>
+</section>
+<section class="tab" id="t2">
+<h2>عدسة الصوت 🔊</h2><canvas id="cv" width="600" height="180"></canvas>
+<div class="stat"><div><b id="hz">–</b>Hz</div><div><b id="lvl">–</b>مستوى</div><div><b id="hi">–</b>% High</div></div>
+<div class="row"><button class="btn" id="mic">ابدأ التسجيل</button><button class="btn alt" id="bs">احفظ كخط أساس</button></div>
+<div class="card" id="verdict">قرّب الموبايل 30 سم من البيرنج.</div>
+</section>
+<section class="tab" id="t3">
+<h2>حاسبة تيار الموتور ⚡</h2><div class="card">
+<label>القدرة</label><select id="un"><option value="1">kW</option><option value="0.746">HP</option></select><input id="kw" type="number" value="7.5">
+<label>الجهد V</label><input id="vv" type="number" value="380">
+<label>PF</label><input id="pf" type="number" value="0.85" step="0.01">
+<label>الكفاءة</label><input id="ef" type="number" value="0.9" step="0.01">
+<div class="row"><button class="btn" id="calc">احسب</button></div><p class="res" id="cr">–</p><p class="mute" id="cn"></p></div>
+</section>
+<section class="tab" id="t4">
+<h2>سجل الصيانة - لكل ماكينة</h2><div class="card">
+<label>الماكينة</label><input id="le" placeholder="مثال: طلمبة فاكيوم Busch R5 - خط 1">
+<label>النوع / الماركة</label><input id="lbrand" placeholder="مثال: Busch R5 0100 - Rotary Vane">
+<label>العطل</label><input id="lf" placeholder="فاكيوم ضعيف / صوت عالي">
+<label>الحل</label><input id="ls" placeholder="تغيير ريش وفلتر زيت">
+<label>تكلفة (ج)</label><input id="lcost" type="number" placeholder="0">
+<div class="row"><button class="btn" id="add">أضف للسجل</button></div>
+<div class="row"><button class="btn alt" id="cp">انسخ</button><button class="btn alt" id="pdf">PDF للمدير</button><button class="btn alt" id="csv">CSV</button></div>
+<div class="row"><button class="btn" id="monthly">📊 تقرير شهري</button></div></div>
+<label>فلتر حسب الماكينة</label><select id="filterMachine"><option value="">كل الماكينات</option></select>
+<div id="logs"></div><div class="card" id="monthlyBox" style="display:none"></div>
+</section>
+</main>
+<nav><button class="on" data-t="0">تشخيص</button><button data-t="1">أكواد</button><button data-t="2">صوت</button><button data-t="3">حاسبة</button><button data-t="4">سجل</button></nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let factory=JSON.parse(localStorage.getItem('faultlens_factory')||'{"name":"","logo":""}');
+$('#saveFactory').onclick=()=>{factory.name=$('#fName').value.trim();localStorage.setItem('faultlens_factory',JSON.stringify(factory));alert('تم حفظ بيانات المصنع: '+factory.name);};
+$('#fLogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{factory.logo=r.result;localStorage.setItem('faultlens_factory',JSON.stringify(factory));};r.readAsDataURL(f);};
+// ===== قاعدة الأعطال الموسعة =====
+const D={
+motor:{n:'⚙️ موتور',s:{'لا يدور':[[40,'مفيش كهرباء','قيس الجهد|افحص القاطع|افحص الكونتاكتور'],[30,'ملفات محروقة','قيس العزل بالميجر|قارن الملفات'],[30,'بيرنج مكسور','لف العمود|افصل الحمل']],'سخونة زائدة':[[40,'حمل زائد','قيس التيار|قيس الجهد'],[35,'تهوية ضعيفة','نظف الزعانف|افحص المروحة'],[25,'بيرنج ناشف','افحص التشحيم']],'اهتزاز وصوت':[[40,'بيرنج متآكل','غيّره وشحّم'],[35,'عدم محاذاة','افحص الكوبلنج'],[25,'عدم اتزان','نظف المروحة']],'بيفصل أوفرلود':[[45,'حمل ميكانيكي','قيس التيار'],[30,'ضبط غلط','قارن بالبلاطة'],[25,'خلل أوجه','قيس 3 أوجه']],'تيار عالي في وجه واحد':[[50,'خلل وجه / ملف','قيس مقاومة الملفات|قيس العزل'],[30,'جهد غير متزن','قيس جهد 3 أوجه'],[20,'توصيلة دلتا/ستار غلط','راجع التوصيلة على البلاطة']]}},
+pump:{n:'💧 مضخة',s:{'ضغط ضعيف':[[35,'هواء في الخط','نفّس الخط|افحص الخزان'],[35,'انسداد','نظف الفلتر|افحص الإمبلر'],[30,'دوران غلط','افحص الاتجاه']],'تسريب سيل':[[50,'سيل متآكل','غيّر السيل'],[30,'اهتزاز','افحص المحاذاة'],[20,'تشغيل جاف','افحص حماية الجفاف']],'كافيتيشن':[[50,'NPSH ناقص','ارفع الخزان'],[30,'فلتر مسدود','نظف الفلتر'],[20,'تدفق زائد','قلل التدفق']],'المضخة بتسخن':[[45,'تشغيل بدون تدفق','افتح صمام الطرد|افحص التدفق'],[35,'بيرنج ناشف','افحص التشحيم'],[20,'احتكاك إمبلر','افحص الخلوص']]}},
+vfd:{n:'⚡ درايف VFD',s:{'فصل OC':[[40,'تسارع سريع','زوّد زمن التسارع'],[35,'قصر','افصل الكابل|قيس العزل'],[25,'حمل زائد','افحص الحمل']],'فصل OV/UV':[[45,'تباطؤ سريع','زوّد زمن التباطؤ'],[30,'جهد غير مستقر','قيس الدخل'],[25,'مكثفات ضعيفة','افحص السعة']],'حرارة OH':[[50,'فلاتر متسخة','نظف الفلاتر'],[30,'حرارة اللوحة','حسّن التهوية'],[20,'Carrier عالي','قلل التردد']],'الموتور بيزن ومش بيدور':[[40,'تردد قطع أو بارامتر غلط','راجع بارامترات الموتور'],[35,'كابل طويل / فلتر','افحص الكابل'],[25,'عزم بدء قليل','زوّد Boost']]}},
+plc:{n:'🧠 PLC',s:{'لمبة خطأ حمراء':[[40,'خطأ برنامج','شوف Diagnostic Buffer'],[35,'مشكلة 24V','قيس 24V'],[25,'كارت معطل','بدّل الكارت']],'مدخل مش شغال':[[40,'سلك مفصول','قيس الجهد|افحص الحساس'],[35,'كارت عاطل','جرب قناة تانية'],[25,'عنوان غلط','راجع البرنامج']],'فقد اتصال':[[45,'كابل تالف','جرب كابل سليم'],[30,'IP مكرر','راجع العناوين'],[25,'سويتش معطل','افحص السويتش']],'البرنامج بيقف فجأة':[[45,'Watchdog / Scan طويل','راجع زمن Scan|قلل البرنامج'],[30,'ذاكرة ممتلئة','امسح DB قديمة'],[25,'تغذية غير مستقرة','افحص PSU']]}},
+comp:{n:'🔧 كمبروسر',s:{'فصل حرارة':[[40,'تبريد ضعيف','نظف المبرد|افحص الزيت'],[35,'ضغط زائد','راجع الضغط'],[25,'حساس حرارة','افحص الحساس']],'الضغط مش بيوصل':[[45,'تسريب','افحص بمحلول صابون'],[30,'فلتر مسدود','غيّر الفلتر'],[25,'صمام تحميل','افحص الصمام']],'زيت في الهواء':[[50,'فاصل زيت مسدود','غيّر الفاصل'],[30,'زيت زيادة','ظبط المستوى'],[20,'حرارة عالية','افحص التبريد']]}},
+panel:{n:'🗄️ لوحة كهرباء',s:{'القاطع بيفصل':[[40,'حمل زائد','قيس التيار'],[35,'تسريب أرضي','افحص الأحمال'],[25,'قاطع ضعيف','شد التوصيلات']],'ريحة حرق':[[60,'توصيلة مرتخية','افصل فورا|شد وغيّر'],[40,'حمل أعلى من الكابل','راجع المقاطع']],'جهد غير متزن':[[50,'فقد وجه','قيس الدخل'],[30,'أحمال غير موزعة','وزّع الأحمال'],[20,'محول ضعيف','قيس المحول']]}},
+gen:{n:'🔌 مولد Generator',s:{'مش بيقوم':[[40,'بطارية ضعيفة','قيس البطارية|افحص الشاحن'],[35,'دائرة مارش','افحص المارش والريليه'],[25,'وقود / فلتر','افحص الوقود والفلتر']],'جهد غير مستقر':[[45,'AVR معطل','افحص AVR|قيس الإثارة'],[30,'سرعة غير ثابتة','افحص الجوفرنر'],[25,'أحمال مفاجئة','وزّع الأحمال']],'بيفصل على حمل':[[40,'حمل زائد','قلل الحمل|قيس التيار'],[30,'فلتر وقود مسدود','غيّر الفلتر'],[30,'تبريد ضعيف','افحص الراديتر']]}},
+boiler:{n:'🔥 غلاية Boiler',s:{'ضغط بخار واطي':[[40,'شعلة ضعيفة','افحص الولاعة|ضغط الغاز'],[35,'تسريب بخار','افحص المحابس'],[25,'عزل حراري','افحص العزل']],'الغلاية بتفصل':[[45,'حساس ضغط / مستوى','افحص الحساسات'],[30,'مياه ناقصة','افحص مضخة التغذية'],[25,'سخونة زائدة','افحص الثرموستات']],'مياه ملونة / أملاح':[[50,'معالجة مياه سيئة','افحص السوفتنر'],[30,'بلو داون قليل','زوّد البلوداون'],[20,'تآكل مواسير','افحص المواسير']]}},
+chiller:{n:'❄️ شيلر Chiller',s:{'تبريد ضعيف':[[40,'شحنة فريون ناقصة','افحص الضغوط|افحص التسريب'],[35,'مكثف متسخ','نظف المكثف'],[25,'فلتر / صمام تمدد','افحص الفلتر والاكسبنشن']],'الكمبروسر بيفصل':[[45,'ضغط عالي/واطي','قيس الضغوط'],[30,'حساسات','افحص الحساسات'],[25,'تبريد زيت','افحص الزيت']],'صوت عالي':[[40,'بيرنج كمبروسر','اسمع الصوت|افحص الزيت'],[35,'مراوح','افحص المراوح'],[25,'اهتزاز مواسير','ثبّت المواسير']]}},
+conv:{n:'📦 سير ناقل Conveyor',s:{'السير بيقف':[[40,'حساس / سويتش','افحص الحساسات'],[35,'موتور / درايف','قيس التيار|افحص الدرايف'],[25,'حمل زائد','قلل الحمل']],'السير بيحدف':[[50,'عدم محاذاة بكر','اظبط البكر'],[30,'شد غير متساوي','اظبط الشد'],[20,'سير متآكل','افحص السير']],'صوت احتكاك':[[45,'بكر تالف','افحص البكر'],[35,'سير ناشف','شحّم / نظّف'],[20,'رولمان تالف','غيّر الرولمان']]}},
+pack:{n:'🏭 ماكينة تعبئة',s:{'تعبئة ناقصة':[[40,'حساس وزن / حجم','عاير الحساس'],[35,'صمام / نوزل مسدود','نظف النوزل'],[25,'ضغط هواء','افحص ضغط الهواء']],'الماكينة بتقف':[[45,'حساس / سفتي','افحص حساسات الأمان'],[30,'PLC / برنامج','راجع البرنامج'],[25,'تغذية كهربا','قيس الجهد']],'تسريب من العبوة':[[50,'سيلنج حراري ضعيف','اظبط حرارة السيلنج'],[30,'خامة سيئة','غيّر الخامة'],[20,'ضغط مكبس','اظبط الضغط']]}},
+vacuum:{n:'🌀 طلمبة فاكيوم',s:{
+'فاكيوم ضعيف - Rotary Vane (Busch R5 / Becker)':[[45,'ريش متآكلة / زيت وسخ','غيّر الريش|غيّر الزيت والفلتر'],[30,'تسريب في الخط','افحص الوصلات بمقياس فاكيوم'],[25,'فلتر مدخل مسدود','نظف / غيّر الفلتر']],
+'فاكيوم ضعيف - Liquid Ring (Siemens / Nash)':[[45,'مياه سيل قليلة / سخنة','اظبط تدفق المياه|برّد المياه'],[30,'تآكل الإمبلر','افحص الخلوص'],[25,'تسريب سيل','افحص السيل الميكانيكي']],
+'فاكيوم ضعيف - Dry Screw (Edwards / Leybold)':[[40,'تآكل لولب / خلوص','افحص الخلوص|راجع الكتالوج'],[35,'تبريد ضعيف','نظف المبرد|افحص المياه'],[25,'تسريب','افحص الجوانات']],
+'صوت عالي - فاكيوم':[[40,'بيرنج متآكل','غيّر البيرنج'],[35,'ريش مكسورة','غيّر الريش'],[25,'زيت ناقص / لزوجة غلط','ظبط مستوى الزيت|استخدم زيت Busch الأصلي']],
+'زيت بيتوسخ بسرعة':[[50,'عملية ملوثة / بخار','ركّب فلتر مدخل|مصيدة بخار'],[30,'حرارة تشغيل عالية','حسّن التهوية|افحص التبريد'],[20,'فلتر زيت مسدود','غيّر فلتر الزيت']],
+'الموتور بيسخن - فاكيوم':[[45,'حمل زائد / فاكيوم عالي','افحص صمام الأمان'],[30,'تهوية ضعيفة','نظف المروحة'],[25,'جهد غير مناسب','قيس الجهد']]}},
+};
+// ===== أكواد موسعة بالماركات =====
+const CODES=[
+['OC','SIEMENS','تيار زائد','قصر / تسارع سريع'],['F0001','SIEMENS','Overcurrent','قصر / حمل'],
+['F0002','SIEMENS','Overvoltage','تباطؤ سريع / جهد عالي'],['F0003','SIEMENS','Undervoltage','هبوط شبكة'],
+['F0004','SIEMENS','Inverter Overtemp','مراوح / تهوية'],['F0011','SIEMENS','Motor Overtemp','حمل / تبريد موتور'],
+['F0001','ABB','Overcurrent','قصر / تسارع'],['F0002','ABB','Overvoltage','تباطؤ / جهد'],
+['F0003','ABB','Undervoltage','هبوط شبكة'],['F0010','ABB','Overtemp','مراوح / فلاتر'],
+['E-01','Schneider','Overcurrent','قصر / حمل'],['E-02','Schneider','Overvoltage','تباطؤ سريع'],
+['E-03','Schneider','Undervoltage','هبوط شبكة'],['E-05','Schneider','Motor Overload','حمل زائد'],
+['ALM 01','Danfoss','Overcurrent','قصر / تسارع'],['ALM 02','Danfoss','Overvoltage','تباطؤ سريع'],
+['E-10','Busch Vacuum','Oil / Temp High','غيّر الزيت / افحص التبريد'],['E-15','Busch Vacuum','Filter Blocked','غيّر فلتر الزيت والهواء'],
+['E-20','Busch Vacuum','Vane Wear','غيّر الريش - R5'],
+['A-01','Edwards Vacuum','High Temp','افحص التبريد / الزيت'],['A-05','Edwards Vacuum','Low Vacuum','تسريب / ريش / سيل'],
+['A-10','Edwards Vacuum','Motor Overload','حمل / جهد'],
+['F-01','Pfeiffer Vacuum','High Temp','افحص المروحة / التبريد'],['F-05','Pfeiffer Vacuum','Vacuum Low','تسريب / جوانات'],
+['F-10','Leybold Vacuum','Oil Contaminated','غيّر الزيت / ركّب فلتر'],
+['F-15','Leybold Vacuum','Bearing Noise','غيّر البيرنج'],
+['OC','ABB','Overcurrent','قصر / تسارع'],['OH','ABB','Overheat','مراوح / فلاتر'],
+['GF','SIEMENS','Ground Fault','عزل كابل / موتور'],['PH','Schneider','Phase Loss','فيوز / كونتاكتور'],
+['COMM','SIEMENS','Comm Error','كابل / إعدادات Profibus'],
+];
+let selEq='motor',selSy=null;
+function renderEq(){ $('#eq').innerHTML=Object.keys(D).map(k=>`<button class="big ${k===selEq?'on':''}" onclick="pickEq('${k}')">${D[k].n}</button>`).join(''); $('#sy').innerHTML=Object.keys(D[selEq].s).map(s=>`<button class="big ${s===selSy?'on':''}" onclick="pickSy('${esc(s)}')">${s}</button>`).join(''); }
+function pickEq(k){selEq=k;selSy=null;$('#out').innerHTML='';renderEq();}
+function pickSy(s){selSy=s;$('#out').innerHTML=`<div class="card"><h3>التشخيص المحتمل</h3>`+D[selEq].s[s].map(([p,ca,st])=>`<p><b>${ca}</b> - <span style="color:#f2b705">${p}%</span></p><div class="bar"><i style="width:${p}%"></i></div><ol>${st.split('|').map(x=>`<li>${x}</li>`).join('')}</ol>`).join('')+`</div>`;renderEq();}
+function renderCodes(){const q=($('#q').value||'').toLowerCase();const bf=$('#brandFilter').value;$('#codes').innerHTML=CODES.filter(c=>(!bf||c[1]===bf)&&(c[0]+c[1]+c[2]+c[3]).toLowerCase().includes(q)).map(c=>`<div class="card"><b>${c[0]}</b> <span class="brand">${c[1]}</span> - <b>${c[2]}</b><p class="mute">${c[3]}</p></div>`).join('')||'<p class="mute">لا توجد نتائج</p>';}
+$('#q').addEventListener('input',renderCodes);$('#brandFilter').addEventListener('change',renderCodes);
+$('#langBtn').onclick=()=>{document.documentElement.dir=document.documentElement.dir==='rtl'?'ltr':'rtl';};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#t'+b.dataset.t).classList.add('on');});
+$('#calc').onclick=()=>{const kw=parseFloat($('#kw').value)||0,v=parseFloat($('#vv').value)||380,pf=parseFloat($('#pf').value)||0.85,ef=parseFloat($('#ef').value)||0.9,un=parseFloat($('#un').value);const i=(kw*un*1000)/(Math.sqrt(3)*v*pf*ef);$('#cr').textContent=i.toFixed(2)+' A';$('#cn').textContent=`اضبط الأوفرلود على ${(i*1.05).toFixed(1)} A`;};
+let audioCtx,analyser,raf;
+$('#mic').onclick=async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});audioCtx=new (window.AudioContext||window.webkitAudioContext)();const src=audioCtx.createMediaStreamSource(stream);analyser=audioCtx.createAnalyser();analyser.fftSize=2048;src.connect(analyser);draw();}catch(e){alert('اسمح للميكروفون');}};
+function draw(){const data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data);const cv=$('#cv'),ctx=cv.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,600,180);ctx.strokeStyle='#f2b705';ctx.beginPath();for(let i=0;i<data.length;i++){const x=i/data.length*600,y=180-data[i]/255*160;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();let mi=0,mv=0;data.forEach((v,i)=>{if(v>mv){mv=v;mi=i;}});$('#hz').textContent=Math.round(mi*audioCtx.sampleRate/analyser.fftSize);$('#lvl').textContent=Math.round(mv);raf=requestAnimationFrame(draw);}
+$('#bs').onclick=()=>{localStorage.setItem('fl_base',$('#hz').textContent);alert('تم حفظ خط الأساس');};
+function getLogs(){try{return JSON.parse(localStorage.getItem('faultlens_logs')||'[]')}catch(e){return []}}
+function renderLogs(){let logs=getLogs();const f=$('#filterMachine').value;if(f)logs=logs.filter(l=>l.e===f);const machines=[...new Set(getLogs().map(l=>l.e))];$('#filterMachine').innerHTML='<option value="">كل الماكينات</option>'+machines.map(m=>`<option>${esc(m)}</option>`).join('');$('#logs').innerHTML=logs.map((l,i)=>`<div class="log"><div><b>${esc(l.e)}</b> <small>${esc(l.brand||'')}</small><br>${esc(l.f)} → ${esc(l.s)}<br><small class="mute">${l.d} | ${l.cost||0} ج</small></div><button class="x" onclick="delLog(${i})">×</button></div>`).join('')||'<p class="mute">لا يوجد سجلات</p>';}
+function delLog(i){let l=getLogs();l.splice(i,1);localStorage.setItem('faultlens_logs',JSON.stringify(l));renderLogs();}
+$('#filterMachine').onchange=renderLogs;
+$('#add').onclick=()=>{const e=$('#le').value.trim(),f=$('#lf').value.trim(),s=$('#ls').value.trim(),br=$('#lbrand').value.trim(),cost=$('#lcost').value||0;if(!e||!f)return alert('اكتب الماكينة والعطل');let logs=getLogs();logs.unshift({e,brand:br,f,s,cost,d:new Date().toLocaleString()});localStorage.setItem('faultlens_logs',JSON.stringify(logs));$('#le').value='';$('#lf').value='';$('#ls').value='';$('#lbrand').value='';$('#lcost').value='';renderLogs();};
+$('#cp').onclick=()=>{navigator.clipboard.writeText(getLogs().map(l=>`${l.d} | ${l.e} | ${l.f} | ${l.s}`).join('\n'));alert('تم النسخ');};
+$('#csv').onclick=()=>{const rows=[['Factory','Date','Machine','Brand','Fault','Solution','Cost'],...getLogs().map(l=>[factory.name||'',l.d,l.e,l.brand||'',l.f,l.s,l.cost||0])];const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='faultlens-pro.csv';a.click();};
+$('#pdf').onclick=()=>{window.print();};
+$('#monthly').onclick=()=>{const logs=getLogs();const total=logs.length;const cost=logs.reduce((s,l)=>s+parseFloat(l.cost||0),0);const machines=[...new Set(logs.map(l=>l.e))].length;const top={};logs.forEach(l=>top[l.f]=(top[l.f]||0)+1);const topF=Object.entries(top).sort((a,b)=>b[1]-a[1])[0];$('#monthlyBox').style.display='block';$('#monthlyBox').innerHTML=`<h3>📊 تقرير شهري - ${esc(factory.name||'المصنع')}</h3><p><b>إجمالي الأعطال:</b> ${total}</p><p><b>عدد الماكينات:</b> ${machines}</p><p><b>تكلفة الإصلاح:</b> ${cost} ج</p><p><b>أكثر عطل:</b> ${topF?esc(topF[0])+' ('+topF[1]+')':'-'}</p>`;};
+renderEq();renderCodes();renderLogs();
+</script>
+</body>
+</html>
