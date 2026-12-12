@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaultLens Factory - نظام صيانة المصانع</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f3f1;--card:#fff;--ink:#14181c;--mute:#5b656e;--line:#d6dad8;--btn:#f2b705;--accbg:#fff3cf;--bad:#c23b2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.7;padding-bottom:90px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:3px solid var(--btn);background:var(--card);position:sticky;top:0;z-index:10}
+h1{font-size:20px;margin:0}h1 small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+h2{font-size:17px;margin:18px 0 8px}main{max-width:680px;margin:0 auto;padding:12px 16px}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:600 13px Cairo,sans-serif;padding:14px 2px;cursor:pointer}
+nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--btn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{min-height:60px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 15px Cairo,sans-serif;padding:10px;cursor:pointer}
+.big.on{border-color:#8a5d00;background:var(--accbg)}
+.btn{min-height:50px;border:0;border-radius:10px;background:var(--btn);color:#14181c;font:800 16px Cairo,sans-serif;padding:0 16px;cursor:pointer;width:100%}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{width:auto;min-height:40px;font-size:14px}
+input,select{width:100%;min-height:50px;font:16px Cairo,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#8a5d00}
+.warn{background:var(--accbg);border-inline-start:4px solid #8a5d00;padding:10px 12px;border-radius:6px;font-size:14px}
+.mute{color:var(--mute);font-size:14px}.res{font-size:28px;font-weight:800;color:#8a5d00}
+canvas{width:100%;height:180px;background:#14181c;border-radius:10px;display:block}
+.stat{display:flex;gap:8px;margin-top:10px}.stat div{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px}.stat b{display:block;font-size:20px}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+.log{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.x{border:0;background:none;color:var(--bad);font-size:20px;cursor:pointer}
+.factory{background:#14181c;color:#fff;border-radius:12px;padding:14px;margin:10px 0}
+.factory input{background:#1e252b;color:#fff;border-color:#333}
+#factoryLogo{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;display:none}
+.badge{display:inline-block;background:#f2b705;color:#14181c;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:800}
+</style>
+</head>
+<body>
+<header>
+<div style="display:flex;gap:10px;align-items:center"><img id="factoryLogo" alt="logo"><h1 id="brandName">FaultLens <small>Factory Edition - نظام صيانة المصانع</small></h1></div>
+<button class="btn small alt" id="langBtn">EN</button>
+</header>
+<main>
+<section class="tab on" id="t0">
+<div class="factory"><span class="badge">FACTORY LICENSE - 299$</span><h3 style="margin:8px 0 4px">بيانات المصنع</h3>
+<label style="color:#aaa">اسم المصنع / الشركة</label><input id="fName" placeholder="مثال: مصنع النور للبلاستيك - Damanhour">
+<label style="color:#aaa">لوجو المصنع</label><input type="file" id="fLogo" accept="image/*">
+<div class="row"><button class="btn" id="saveFactory">حفظ بيانات المصنع</button></div>
+<p class="mute" style="color:#aaa">الاسم واللوجو هيظهروا في كل تقرير PDF بتطبعه للمدير.</p></div>
+<h2>١. اختار المعدة</h2><div class="grid" id="eq"></div>
+<h2>٢. إيه العرض؟</h2><div class="grid" id="sy"></div>
+<div id="out"></div>
+<div class="warn">⚠️ قبل أي قياس: افصل الكهرباء، اقفل القاطع، وعلق لافتة.</div>
+</section>
+<section class="tab" id="t1">
+<h2>أكواد الأخطاء</h2><input id="q" placeholder="OC, OV, OH, OL, GF..."><div id="codes"></div>
+</section>
+<section class="tab" id="t2">
+<h2>عدسة الصوت</h2><canvas id="cv" width="600" height="180"></canvas>
+<div class="stat"><div><b id="hz">–</b>Hz</div><div><b id="lvl">–</b>مستوى</div><div><b id="hi">–</b>% High</div></div>
+<div class="row"><button class="btn" id="mic">ابدأ التسجيل</button><button class="btn alt" id="bs">احفظ كخط أساس</button></div>
+<div class="card" id="verdict">قرّب الموبايل 30 سم من البيرنج واحفظ خط أساس.</div>
+</section>
+<section class="tab" id="t3">
+<h2>حاسبة تيار الموتور</h2><div class="card">
+<label>القدرة</label><select id="un"><option value="1">kW</option><option value="0.746">HP</option></select><input id="kw" type="number" value="7.5">
+<label>الجهد V</label><input id="vv" type="number" value="380">
+<label>PF</label><input id="pf" type="number" value="0.85" step="0.01">
+<label>الكفاءة</label><input id="ef" type="number" value="0.9" step="0.01">
+<div class="row"><button class="btn" id="calc">احسب</button></div><p class="res" id="cr">–</p><p class="mute" id="cn"></p></div>
+</section>
+<section class="tab" id="t4">
+<h2>سجل الصيانة - لكل ماكينة</h2>
+<div class="card">
+<label>اسم المصنع (هيظهر في التقرير)</label><input id="leFactory" readonly>
+<label>الماكينة / المعدة</label><input id="le" placeholder="مثال: مضخة P-102 - خط 1">
+<label>العطل</label><input id="lf" placeholder="صوت عالي من البيرنج">
+<label>الحل</label><input id="ls" placeholder="تغيير البيرنج وتشحيم">
+<label>تكلفة الإصلاح (جنيه) - اختياري</label><input id="lcost" type="number" placeholder="0">
+<div class="row"><button class="btn" id="add">أضف للسجل</button></div>
+<div class="row"><button class="btn alt" id="cp">انسخ</button><button class="btn alt" id="pdf">تقرير PDF للمدير</button><button class="btn alt" id="csv">CSV</button></div>
+<div class="row"><button class="btn" id="monthly">📊 تقرير شهري للمدير</button></div>
+</div>
+<label>فلتر حسب الماكينة</label><select id="filterMachine"><option value="">كل الماكينات</option></select>
+<div id="logs"></div>
+<div class="card" id="monthlyBox" style="display:none"></div>
+</section>
+</main>
+<nav><button class="on" data-t="0">تشخيص</button><button data-t="1">أكواد</button><button data-t="2">صوت</button><button data-t="3">حاسبة</button><button data-t="4">سجل</button></nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Factory branding
+let factory = JSON.parse(localStorage.getItem('faultlens_factory')||'{"name":"","logo":""}');
+function applyFactory(){ if(factory.name){ $('#brandName').innerHTML=esc(factory.name)+' <small>FaultLens Factory Edition</small>'; $('#leFactory').value=factory.name; $('#fName').value=factory.name; } if(factory.logo){ $('#factoryLogo').src=factory.logo; $('#factoryLogo').style.display='block'; } }
+$('#saveFactory').onclick=()=>{ factory.name=$('#fName').value.trim(); localStorage.setItem('faultlens_factory',JSON.stringify(factory)); applyFactory(); alert('تم حفظ بيانات المصنع'); };
+$('#fLogo').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ factory.logo=r.result; localStorage.setItem('faultlens_factory',JSON.stringify(factory)); applyFactory(); }; r.readAsDataURL(f); };
+// Diagnosis Data - مختصر احترافي
+const D={
+motor:{n:'موتور كهربائي',s:{'لا يدور':[[40,'مفيش كهرباء','قيس الجهد|افحص القاطع والفيوز|افحص الكونتاكتور'],[30,'ملفات محروقة','افصل الكهرباء|قيس العزل بالميجر|قارن مقاومة الملفات'],[30,'بيرنج مكسور','لف العمود باليد|افصل الحمل وجرب']],'سخونة زائدة':[[40,'حمل زائد','قيس التيار|قيس الجهد'],[35,'تهوية ضعيفة','نظف الزعانف|افحص المروحة'],[25,'بيرنج ناشف','اسمع الصوت|افحص التشحيم']],'اهتزاز وصوت عالي':[[40,'بيرنج متآكل','افحص الخلوص|غيّره وشحّم'],[35,'عدم محاذاة','افحص الكوبلنج|شد القاعدة'],[25,'عدم اتزان','نظف المروحة|افحص الريش']],'بيفصل أوفرلود':[[45,'حمل ميكانيكي','قيس التيار أثناء التشغيل'],[30,'ضبط غلط','قارن بالبلاطة'],[25,'خلل أوجه','قيس الجهد والتيار 3 أوجه']]}},
+pump:{n:'مضخة',s:{'ضغط ضعيف':[[35,'هواء في الخط','نفّس الخط|افحص الخزان'],[35,'انسداد','نظف الفلتر|افحص الإمبلر'],[30,'دوران غلط','افحص الاتجاه|افحص الخلوص']],'تسريب من السيل':[[50,'سيل متآكل','غيّر السيل'],[30,'اهتزاز','افحص المحاذاة'],[20,'تشغيل جاف','افحص حماية الجفاف']],'كافيتيشن':[[50,'NPSH ناقص','ارفع الخزان|افتح صمام السحب'],[30,'فلتر مسدود','نظف الفلتر'],[20,'تدفق زائد','قلل التدفق']]}},
+vfd:{n:'درايف VFD',s:{'فصل OC':[[40,'تسارع سريع','زوّد زمن التسارع'],[35,'قصر','افصل الكابل|قيس العزل'],[25,'حمل زائد','افحص الحمل']],'فصل OV/UV':[[45,'تباطؤ سريع','زوّد زمن التباطؤ|مقاومة فرملة'],[30,'جهد غير مستقر','قيس جهد الدخل'],[25,'مكثفات ضعيفة','افحص السعة']],'حرارة OH':[[50,'فلاتر متسخة','نظف الفلاتر|افحص المراوح'],[30,'حرارة اللوحة','حسّن التهوية'],[20,'Carrier عالي','قلل تردد القطع']]}},
+plc:{n:'PLC / تحكم',s:{'لمبة خطأ حمراء':[[40,'خطأ برنامج','شوف Diagnostic Buffer|راجع آخر تعديل'],[35,'مشكلة 24V','قيس 24V|افحص المصدر'],[25,'كارت معطل','بدّل الكارت']],'مدخل مش شغال':[[40,'سلك مفصول','قيس الجهد|افحص الحساس'],[35,'كارت عاطل','جرب قناة تانية'],[25,'عنوان غلط','راجع البرنامج']],'فقد اتصال':[[45,'كابل تالف','افحص الكابل|جرب كابل سليم'],[30,'IP مكرر','راجع العناوين'],[25,'سويتش معطل','افحص السويتش']]}},
+comp:{n:'كمبروسر',s:{'فصل حرارة':[[40,'تبريد ضعيف','نظف المبرد|افحص الزيت'],[35,'ضغط زائد','راجع الضغط|افحص التسريب'],[25,'حساس حرارة','افحص الحساس والمروحة']],'الضغط مش بيوصل':[[45,'تسريب','افحص بمحلول صابون'],[30,'فلتر مسدود','غيّر الفلتر'],[25,'صمام تحميل','افحص الصمام']]}},
+panel:{n:'لوحة كهرباء',s:{'القاطع بيفصل':[[40,'حمل زائد','قيس التيار|افحص القصر'],[35,'تسريب أرضي','افحص الأحمال واحد واحد'],[25,'قاطع ضعيف','افحص التسخين|شد التوصيلات']],'ريحة حرق':[[60,'توصيلة مرتخية','افصل فورا|شد وغيّر التالف'],[40,'حمل أعلى من الكابل','راجع مقاطع الكابلات']]}}
+};
+const CODES=[['OC','تيار زائد','قصر/تسارع سريع/حمل'],['OV','جهد عالي','تباطؤ سريع/جهد شبكة'],['UV','جهد واطي','هبوط شبكة/فيوز'],['OH','حرارة زائدة','مراوح/فلاتر/تهوية'],['OL','حمل زائد','حمل ميكانيكي/ضبط'],['GF','تسريب أرضي','عزل كابل/موتور'],['PH','فقد وجه','فيوز/كونتاكتور'],['SC','قصر','كابل/موتور'],['COMM','خطأ اتصال','كابل/إعدادات'],['CPU','خطأ معالج','ذاكرة/تغذية'],['BAT','بطارية ضعيفة','غيّر البطارية']];
+let selEq='motor', selSy=null;
+function renderEq(){ $('#eq').innerHTML=Object.keys(D).map(k=>`<button class="big ${k===selEq?'on':''}" onclick="pickEq('${k}')">${D[k].n}</button>`).join(''); $('#sy').innerHTML=Object.keys(D[selEq].s).map(s=>`<button class="big ${s===selSy?'on':''}" onclick="pickSy('${s}')">${s}</button>`).join(''); }
+function pickEq(k){selEq=k;selSy=null;$('#out').innerHTML='';renderEq();}
+function pickSy(s){selSy=s; $('#out').innerHTML=`<div class="card"><h3>التشخيص المحتمل</h3>`+D[selEq].s[s].map(([p,ca,st])=>`<p><b>${ca}</b> - <span style="color:#8a5d00">${p}%</span></p><div class="bar"><i style="width:${p}%"></i></div><ol>${st.split('|').map(x=>`<li>${x}</li>`).join('')}</ol>`).join('')+`</div>`; renderEq();}
+function renderCodes(){ const q=($('#q').value||'').toLowerCase(); $('#codes').innerHTML=CODES.filter(c=>(c[0]+c[1]).toLowerCase().includes(q)).map(c=>`<div class="card"><b>${c[0]} - ${c[1]}</b><p class="mute">${c[2]}</p></div>`).join(''); }
+$('#q').addEventListener('input',renderCodes);
+$('#langBtn').onclick=()=>{ document.documentElement.dir=document.documentElement.dir==='rtl'?'ltr':'rtl'; };
+// Tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#t'+b.dataset.t).classList.add('on');});
+// Calc
+$('#calc').onclick=()=>{const kw=parseFloat($('#kw').value)||0,v=parseFloat($('#vv').value)||380,pf=parseFloat($('#pf').value)||0.85,ef=parseFloat($('#ef').value)||0.9,un=parseFloat($('#un').value);const pkw=kw*un;const i=(pkw*1000)/(Math.sqrt(3)*v*pf*ef);$('#cr').textContent=i.toFixed(2)+' A';$('#cn').textContent=`اضبط الأوفرلود على ${(i*1.05).toFixed(1)} A`;};
+// Sound
+let audioCtx,analyser,raf,base=null;
+$('#mic').onclick=async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});audioCtx=new (window.AudioContext||window.webkitAudioContext)();const src=audioCtx.createMediaStreamSource(stream);analyser=audioCtx.createAnalyser();analyser.fftSize=2048;src.connect(analyser);draw();}catch(e){alert('اسمح للميكروفون');}};
+function draw(){const data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data);const cv=$('#cv'),ctx=cv.getContext('2d');ctx.fillStyle='#14181c';ctx.fillRect(0,0,600,180);ctx.strokeStyle='#f2b705';ctx.beginPath();for(let i=0;i<data.length;i++){const x=i/data.length*600,y=180-data[i]/255*160;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();let mi=0,mv=0;data.forEach((v,i)=>{if(v>mv){mv=v;mi=i;}});const hz=Math.round(mi*audioCtx.sampleRate/analyser.fftSize);$('#hz').textContent=hz;$('#lvl').textContent=Math.round(mv);raf=requestAnimationFrame(draw);}
+$('#bs').onclick=()=>{base=parseInt($('#hz').textContent)||0;localStorage.setItem('fl_base',base);alert('تم حفظ خط الأساس');};
+// Logs - Factory
+function getLogs(){try{return JSON.parse(localStorage.getItem('faultlens_logs')||'[]')}catch(e){return []}}
+function renderLogs(){let logs=getLogs();const f=$('#filterMachine').value;if(f) logs=logs.filter(l=>l.e===f);const machines=[...new Set(getLogs().map(l=>l.e))];$('#filterMachine').innerHTML='<option value="">كل الماكينات</option>'+machines.map(m=>`<option ${m===f?'selected':''}>${esc(m)}</option>`).join('');$('#logs').innerHTML=logs.map((l,i)=>`<div class="log"><div><b>${esc(l.e)}</b><br>${esc(l.f)} → ${esc(l.s)}<br><small class="mute">${l.d} | التكلفة: ${l.cost||0} ج</small></div><button class="x" onclick="delLog(${i})">×</button></div>`).join('')||'<p class="mute">لا يوجد سجلات</p>';}
+function delLog(i){let l=getLogs();l.splice(i,1);localStorage.setItem('faultlens_logs',JSON.stringify(l));renderLogs();}
+$('#filterMachine').onchange=renderLogs;
+$('#add').onclick=()=>{const e=$('#le').value.trim(),f=$('#lf').value.trim(),s=$('#ls').value.trim(),cost=$('#lcost').value||0;if(!e||!f) return alert('اكتب الماكينة والعطل');let logs=getLogs();logs.unshift({e,f,s,cost,d:new Date().toLocaleString()});localStorage.setItem('faultlens_logs',JSON.stringify(logs));$('#le').value='';$('#lf').value='';$('#ls').value='';$('#lcost').value='';renderLogs();};
+$('#cp').onclick=()=>{const txt=getLogs().map(l=>`${l.d} | ${l.e} | ${l.f} | ${l.s}`).join('\n');navigator.clipboard.writeText(txt);alert('تم النسخ');};
+$('#csv').onclick=()=>{const rows=[['Factory','Date','Machine','Fault','Solution','Cost'],...getLogs().map(l=>[factory.name||'',l.d,l.e,l.f,l.s,l.cost||0])];const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='faultlens-factory.csv';a.click();};
+$('#pdf').onclick=()=>{window.print();};
+$('#monthly').onclick=()=>{const logs=getLogs();const total=logs.length;const cost=logs.reduce((s,l)=>s+parseFloat(l.cost||0),0);const machines=[...new Set(logs.map(l=>l.e))].length;const top={};logs.forEach(l=>top[l.f]=(top[l.f]||0)+1);const topFault=Object.entries(top).sort((a,b)=>b[1]-a[1])[0];$('#monthlyBox').style.display='block';$('#monthlyBox').innerHTML=`<h3>📊 تقرير شهري - ${esc(factory.name||'المصنع')}</h3><p><b>إجمالي الأعطال:</b> ${total}</p><p><b>عدد الماكينات:</b> ${machines}</p><p><b>إجمالي تكلفة الإصلاح:</b> ${cost} جنيه</p><p><b>أكثر عطل متكرر:</b> ${topFault?esc(topFault[0])+' ('+topFault[1]+' مرة)':'-'} </p><p class="mute">تقرير جاهز للطباعة والتقديم لمدير الصيانة - FaultLens Factory Edition</p>`;window.scrollTo(0,document.body.scrollHeight);};
+applyFactory();renderEq();renderCodes();renderLogs();
+</script>
+</body>
